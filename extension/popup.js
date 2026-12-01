@@ -2,7 +2,7 @@
 
 /**
  * GetMerged: GitHub C-Rank™ Telemetry
- * Popup script
+ * 弹窗脚本（简体中文界面）
  */
 
 const api = globalThis.browser || globalThis.chrome;
@@ -28,7 +28,16 @@ function parseRepoFromURL(urlStr) {
   }
 }
 
-function renderScorecard(container, repoKey, data) {
+function tierLabel(data) {
+  if (!data || !data.cRank) return 'C-Rank 未评级';
+  return `C-Rank ${data.cRank.toUpperCase()}`;
+}
+
+function tierClass(data) {
+  return `tier-${(data && data.cRank ? data.cRank : 'UNRANKED').toLowerCase()}`;
+}
+
+function renderScorecard(container, repoKey, data, error) {
   container.innerHTML = '';
 
   const card = document.createElement('div');
@@ -43,10 +52,9 @@ function renderScorecard(container, repoKey, data) {
   title.title = repoKey;
   top.appendChild(title);
 
-  const tier = data && data.cRank ? data.cRank.toUpperCase() : 'UNRANKED';
   const badge = document.createElement('span');
-  badge.className = `tier-badge tier-${tier.toLowerCase()}`;
-  badge.textContent = `C-Rank ${tier}`;
+  badge.className = `tier-badge ${tierClass(data)}`;
+  badge.textContent = tierLabel(data);
   top.appendChild(badge);
   card.appendChild(top);
 
@@ -54,32 +62,32 @@ function renderScorecard(container, repoKey, data) {
     const grid = document.createElement('div');
     grid.className = 'metrics-grid';
 
-    // 1. Review
+    // 1. 评审响应
     const b1 = document.createElement('div');
     b1.className = 'metric-box';
-    b1.innerHTML = `<span class="metric-k">⚡ Median Review</span><span class="metric-v">${data.responseTimeFormatted}</span>`;
+    b1.innerHTML = `<span class="metric-k">⚡ 评审中位时长</span><span class="metric-v">${data.responseTimeFormatted}</span>`;
     grid.appendChild(b1);
 
-    // 2. Merge rate
+    // 2. 外部 PR 合并率
     const b2 = document.createElement('div');
     b2.className = 'metric-box';
-    const mRate = data.mergeRate !== null ? `${data.mergeRate}%` : 'N/A';
-    b2.innerHTML = `<span class="metric-k">🤝 Merge Rate</span><span class="metric-v">${mRate}</span>`;
+    const mRate = data.mergeRate !== null ? `${data.mergeRate}%` : '暂无';
+    b2.innerHTML = `<span class="metric-k">🤝 合并率</span><span class="metric-v">${mRate}</span>`;
     grid.appendChild(b2);
 
-    // 3. Maintainers
+    // 3. 维护者
     const b3 = document.createElement('div');
     b3.className = 'metric-box';
     const busRisk = data.busFactor === 1;
-    const busText = busRisk ? '1 (Solo Risk)' : `${data.maintainers || 'N/A'} active`;
-    b3.innerHTML = `<span class="metric-k">👥 Maintainers</span><span class="metric-v ${busRisk ? 'metric-risk' : ''}">${busText}</span>`;
+    const busText = busRisk ? '1（单人风险）' : `${data.maintainers || '暂无'} 位活跃`;
+    b3.innerHTML = `<span class="metric-k">👥 维护者</span><span class="metric-v ${busRisk ? 'metric-risk' : ''}">${busText}</span>`;
     grid.appendChild(b3);
 
-    // 4. Score
+    // 4. C-Rank 评分
     const b4 = document.createElement('div');
     b4.className = 'metric-box';
-    const scoreText = data.score !== null ? `${data.score}/100` : 'N/A';
-    b4.innerHTML = `<span class="metric-k">🛡️ C-Rank Score</span><span class="metric-v">${scoreText}</span>`;
+    const scoreText = data.score !== null ? `${data.score}/100` : '暂无';
+    b4.innerHTML = `<span class="metric-k">🛡️ C-Rank 评分</span><span class="metric-v">${scoreText}</span>`;
     grid.appendChild(b4);
 
     card.appendChild(grid);
@@ -90,13 +98,15 @@ function renderScorecard(container, repoKey, data) {
     link.className = 'cta-button';
     link.href = `${BASE_URL}/repo/${repoKey}`;
     link.target = '_blank';
-    link.textContent = 'View Full Breakdown on GetMerged ↗';
+    link.textContent = '在 GetMerged 查看完整报告 ↗';
     actions.appendChild(link);
     card.appendChild(actions);
   } else {
     const unindexed = document.createElement('div');
     unindexed.className = 'card-loading';
-    unindexed.textContent = 'Repository not yet indexed in GetMerged catalog.';
+    unindexed.textContent = error && error !== 'NOT_FOUND'
+      ? '无法获取遥测数据，请检查网络后重试。'
+      : '该仓库尚未收录到 GetMerged 目录。';
     card.appendChild(unindexed);
   }
 
@@ -105,24 +115,24 @@ function renderScorecard(container, repoKey, data) {
 
 async function requestTelemetry(repoKey) {
   return new Promise((resolve) => {
-    if (!api || !api.runtime) return resolve(null);
+    if (!api || !api.runtime) return resolve({ payload: null, error: 'NO_RUNTIME' });
     api.runtime.sendMessage({ type: 'GET_TELEMETRY', repo: repoKey }, (resp) => {
       if (resp && resp.type === 'TELEMETRY_RESULT') {
-        resolve(resp.payload);
+        resolve({ payload: resp.payload || null, error: resp.error || null });
       } else {
-        resolve(null);
+        resolve({ payload: null, error: 'NO_RESPONSE' });
       }
     });
   });
 }
 
-// Initial active tab lookup
+// 初始化：识别当前标签页
 async function init() {
   const cardContent = document.getElementById('card-content');
   const contextLabel = document.getElementById('context-label');
 
   if (!api || !api.tabs) {
-    cardContent.textContent = 'Search any repository below.';
+    cardContent.textContent = '请在下方查询任意仓库。';
     return;
   }
 
@@ -131,21 +141,21 @@ async function init() {
     const repoKey = currentTab ? parseRepoFromURL(currentTab.url) : null;
 
     if (repoKey) {
-      contextLabel.textContent = 'Current GitHub Repo';
-      cardContent.textContent = `Analyzing ${repoKey}...`;
-      const data = await requestTelemetry(repoKey);
-      renderScorecard(cardContent, repoKey, data);
+      contextLabel.textContent = '当前 GitHub 仓库';
+      cardContent.textContent = `正在分析 ${repoKey}…`;
+      const result = await requestTelemetry(repoKey);
+      renderScorecard(cardContent, repoKey, result.payload, result.error);
     } else {
-      contextLabel.textContent = 'Quick Lookup';
+      contextLabel.textContent = '快速查询';
       cardContent.innerHTML = `
         <div style="font-size:12px; color:#a1a1aa; line-height:1.5;">
-          Navigate to any repository on <strong>GitHub.com</strong> or type an open-source repo above to view live merge odds and C-Rank.
+          打开 <strong>GitHub.com</strong> 上的任意仓库，或在上方输入开源仓库，即可查看实时合并概率与 C-Rank。
         </div>
       `;
     }
   });
 
-  // Handle search form
+  // 处理查询表单
   const form = document.getElementById('search-form');
   const input = document.getElementById('search-input');
   const resultDiv = document.getElementById('search-result');
@@ -155,22 +165,22 @@ async function init() {
     let query = (input.value || '').trim();
     if (!query) return;
 
-    // Handle full URLs like https://github.com/facebook/react
+    // 支持直接粘贴 https://github.com/facebook/react 这类完整链接
     if (query.includes('github.com')) {
       const parsed = parseRepoFromURL(query);
       if (parsed) query = parsed;
     }
 
     if (!/^[^/]+\/[^/]+$/.test(query)) {
-      alert('Please enter in format "owner/repo" (e.g. facebook/react)');
+      alert('请按 “owner/repo” 格式输入（例如 facebook/react）');
       return;
     }
 
     resultDiv.classList.remove('hidden');
-    resultDiv.innerHTML = `<div class="card-loading">Fetching telemetry for ${query}...</div>`;
+    resultDiv.innerHTML = `<div class="card-loading">正在获取 ${query} 的遥测数据…</div>`;
 
-    const data = await requestTelemetry(query);
-    renderScorecard(resultDiv, query, data);
+    const result = await requestTelemetry(query);
+    renderScorecard(resultDiv, query, result.payload, result.error);
   });
 }
 

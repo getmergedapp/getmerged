@@ -85,24 +85,24 @@ function parseTelemetryPayload(item) {
   const mergeRate = typeof item.external_pr_merge_rate === 'number' ? Math.round(item.external_pr_merge_rate * 10) / 10 : null;
   
   const rawHours = typeof item.time_to_first_response_hours === 'number' ? item.time_to_first_response_hours : null;
-  let responseTimeFormatted = 'N/A';
+  let responseTimeFormatted = '暂无';
   if (rawHours !== null) {
     if (rawHours < 1) {
-      responseTimeFormatted = `${Math.round(rawHours * 60)}m`;
+      responseTimeFormatted = `${Math.round(rawHours * 60)} 分钟`;
     } else if (rawHours < 48) {
-      responseTimeFormatted = `${Math.round(rawHours * 10) / 10}h`;
+      responseTimeFormatted = `${Math.round(rawHours * 10) / 10} 小时`;
     } else {
-      responseTimeFormatted = `${Math.round((rawHours / 24) * 10) / 10}d`;
+      responseTimeFormatted = `${Math.round((rawHours / 24) * 10) / 10} 天`;
     }
   }
 
   const rawMergeHours = typeof item.time_to_merge_hours === 'number' ? item.time_to_merge_hours : null;
-  let mergeTimeFormatted = 'N/A';
+  let mergeTimeFormatted = '暂无';
   if (rawMergeHours !== null) {
     if (rawMergeHours < 48) {
-      mergeTimeFormatted = `${Math.round(rawMergeHours * 10) / 10}h`;
+      mergeTimeFormatted = `${Math.round(rawMergeHours * 10) / 10} 小时`;
     } else {
-      mergeTimeFormatted = `${Math.round((rawMergeHours / 24) * 10) / 10}d`;
+      mergeTimeFormatted = `${Math.round((rawMergeHours / 24) * 10) / 10} 天`;
     }
   }
 
@@ -111,7 +111,7 @@ function parseTelemetryPayload(item) {
   const busFactor = typeof item.bus_factor === 'number' ? Math.round(item.bus_factor) : null;
   const gfi = typeof item.good_first_issue_count === 'number' ? item.good_first_issue_count : 0;
   const stars = typeof item.stars === 'number' ? item.stars : null;
-  const language = item.language || 'Unknown';
+  const language = item.language || '未知';
   const stalenessFlag = Boolean(item.staleness_flag);
 
   return {

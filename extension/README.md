@@ -1,3 +1,5 @@
+<sub><b>English</b> · <a href="README.zh-CN.md">简体中文</a></sub>
+
 # GetMerged Chrome Extension
 
 > **Know before you code.** Injects live GetMerged C-Rank™ (S→D), median review turnaround, external PR merge probability, and maintainer bus factor directly into GitHub repository headers and pull request pages.
@@ -47,4 +49,5 @@ Run the included automated build script:
 ```bash
 ./build.sh
 ```
+On Windows, use `build.cmd` (or `powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1`) instead.
 This validates manifest syntax, checks asset contracts, and outputs a ready-to-upload ZIP at `dist/getmerged-chrome-extension.zip`.

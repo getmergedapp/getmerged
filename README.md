@@ -1,5 +1,7 @@
 <div align="center">
 
+<sub><b>English</b> · <a href="README.zh-CN.md">简体中文</a></sub>
+
 # GetMerged
 
 ### Don't guess which door is open. Know before you code.
@@ -130,6 +132,8 @@ git clone https://github.com/GetMergedApp/getmerged.git && cd getmerged
 cp .env.example .env   # config-driven; no defaults, no hacks
 make dev               # backend :8080 · frontend :3000
 ```
+
+> **Local build note:** this checkout currently contains the Chrome extension, data and docs only — the Next.js/Go app is not part of this repository. Build the extension with `cd extension && ./build.sh` (Windows: `extension\build.cmd`). A Simplified Chinese localization is available in [README.zh-CN.md](README.zh-CN.md).
 
 ---
 

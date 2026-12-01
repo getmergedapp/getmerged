@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <title>GetMerged Telemetry</title>
+  <title>GetMerged 遥测</title>
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
   <div class="popup-container">
-    <!-- Header -->
+    <!-- 顶部品牌栏 -->
     <header class="popup-header">
       <div class="brand">
         <div class="brand-icon">
@@ -23,34 +23,34 @@
         </div>
         <div class="brand-text">
           <span class="brand-title">Get<span class="accent">Merged</span></span>
-          <span class="brand-sub">GitHub C-Rank™ Telemetry</span>
+          <span class="brand-sub">GitHub C-Rank™ 遥测</span>
         </div>
       </div>
-      <a href="https://getmerged.abhishekco.de" target="_blank" class="header-link" title="Open Web App">↗</a>
+      <a href="https://getmerged.abhishekco.de" target="_blank" class="header-link" title="打开 Web 应用">↗</a>
     </header>
 
-    <!-- Active Tab Telemetry Card -->
+    <!-- 当前标签页遥测卡片 -->
     <div id="active-repo-section" class="section">
-      <div class="section-label" id="context-label">Current Tab</div>
-      <div id="card-content" class="card-loading">Detecting repository...</div>
+      <div class="section-label" id="context-label">当前标签页</div>
+      <div id="card-content" class="card-loading">正在识别仓库…</div>
     </div>
 
-    <!-- Quick Search -->
+    <!-- 快速查询 -->
     <div class="section search-section">
       <form id="search-form" class="search-box">
-        <input type="text" id="search-input" placeholder="Check repo (e.g. vercel/next.js)..." autocomplete="off" spellcheck="false">
-        <button type="submit" id="search-btn">Check</button>
+        <input type="text" id="search-input" placeholder="查询仓库（如 vercel/next.js）…" autocomplete="off" spellcheck="false">
+        <button type="submit" id="search-btn">查询</button>
       </form>
     </div>
 
-    <!-- Search Result Card -->
+    <!-- 查询结果卡片 -->
     <div id="search-result" class="section hidden"></div>
 
-    <!-- Footer Links -->
+    <!-- 底部链接 -->
     <footer class="popup-footer">
-      <a href="https://getmerged.abhishekco.de" target="_blank" class="footer-link">Explore 34k+ Repos</a>
+      <a href="https://getmerged.abhishekco.de" target="_blank" class="footer-link">浏览 34k+ 仓库</a>
       <span class="dot">•</span>
-      <a href="https://getmerged.abhishekco.de" target="_blank" class="footer-link">Ghost Town Index</a>
+      <a href="https://getmerged.abhishekco.de" target="_blank" class="footer-link">鬼城指数</a>
     </footer>
   </div>
   <script src="popup.js"></script>

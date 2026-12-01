@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "GetMerged: GitHub C-Rank™ & PR Telemetry",
-  "version": "1.1.0",
-  "description": "Know before you code. Injects live C-Rank (S→D), review turnaround, PR merge odds, and maintainer health directly into GitHub.",
+  "name": "GetMerged 中文版：GitHub C-Rank™ 与 PR 遥测",
+  "version": "1.1.1",
+  "description": "写代码之前，先看清仓库状况。在 GitHub 页面直接显示 C-Rank（S→D）、评审响应时长、外部 PR 合并率与维护者健康状况。",
   "icons": {
     "16": "icons/icon16.png",
     "32": "icons/icon32.png",
@@ -11,7 +11,7 @@
   },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "GetMerged Repository Telemetry",
+    "default_title": "GetMerged 仓库遥测",
     "default_icon": {
       "16": "icons/icon16.png",
       "32": "icons/icon32.png",

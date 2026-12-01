@@ -77,7 +77,7 @@
     return node;
   }
 
-  function renderRepoCard(loc, data) {
+  function renderRepoCard(loc, data, error) {
     removeElement(REPO_CARD_ID);
     const anchor = findElement(HEADER_SELECTORS);
     if (!anchor || !anchor.parentNode) return;
@@ -92,7 +92,7 @@
     brand.href = `${BASE_URL}/repo/${encodeURIComponent(loc.owner)}/${encodeURIComponent(loc.repo)}`;
     brand.target = '_blank';
     brand.rel = 'noopener noreferrer';
-    brand.title = 'GetMerged: Objective Open Source PR Telemetry';
+    brand.title = 'GetMerged：客观的开源 PR 遥测数据';
 
     // Inlined SVG logo
     const logoSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -117,8 +117,9 @@
     brand.appendChild(brandName);
     left.appendChild(brand);
 
-    const tier = data && data.cRank ? data.cRank : 'UNRANKED';
-    const tierBadge = createEl('span', `gm-tier-badge gm-tier-${tier.toLowerCase()}`, `C-Rank ${tier}`);
+    const tier = data && data.cRank ? data.cRank.toUpperCase() : 'UNRANKED';
+    const tierLabel = tier === 'UNRANKED' ? 'C-Rank 未评级' : `C-Rank ${tier}`;
+    const tierBadge = createEl('span', `gm-tier-badge gm-tier-${tier.toLowerCase()}`, tierLabel);
     left.appendChild(tierBadge);
 
     if (data && data.score !== null) {
@@ -132,49 +133,50 @@
     const metrics = createEl('div', 'gm-metrics-strip');
 
     if (data) {
-      // 1. Review turnaround
+      // 1. 评审响应时长
       const mReview = createEl('div', 'gm-metric-item');
-      mReview.appendChild(createEl('span', 'gm-metric-label', '⚡ Review:'));
+      mReview.appendChild(createEl('span', 'gm-metric-label', '⚡ 评审中位时长：'));
       mReview.appendChild(createEl('span', 'gm-metric-val', data.responseTimeFormatted));
       metrics.appendChild(mReview);
 
-      // 2. PR Merge rate
+      // 2. 外部 PR 合并率
       const mMerge = createEl('div', 'gm-metric-item');
-      mMerge.appendChild(createEl('span', 'gm-metric-label', '🤝 Merge Rate:'));
-      const mergeVal = data.mergeRate !== null ? `${data.mergeRate}%` : 'N/A';
+      mMerge.appendChild(createEl('span', 'gm-metric-label', '🤝 合并率：'));
+      const mergeVal = data.mergeRate !== null ? `${data.mergeRate}%` : '暂无';
       mMerge.appendChild(createEl('span', 'gm-metric-val', mergeVal));
       metrics.appendChild(mMerge);
 
-      // 3. Maintainers / Bus factor
+      // 3. 维护者 / 巴士因子
       const mBus = createEl('div', 'gm-metric-item');
-      mBus.appendChild(createEl('span', 'gm-metric-label', '👥 Maintainers:'));
+      mBus.appendChild(createEl('span', 'gm-metric-label', '👥 维护者：'));
       if (data.busFactor === 1) {
-        mBus.appendChild(createEl('span', 'gm-metric-val gm-metric-risk', '1 (Solo Risk)'));
+        mBus.appendChild(createEl('span', 'gm-metric-val gm-metric-risk', '1（单人风险）'));
       } else if (data.maintainers) {
-        mBus.appendChild(createEl('span', 'gm-metric-val', `${data.maintainers} active`));
+        mBus.appendChild(createEl('span', 'gm-metric-val', `${data.maintainers} 位活跃`));
       } else {
-        mBus.appendChild(createEl('span', 'gm-metric-val', 'N/A'));
+        mBus.appendChild(createEl('span', 'gm-metric-val', '暂无'));
       }
       metrics.appendChild(mBus);
 
-      // 4. Good First Issues
+      // 4. 新手任务数量
       if (data.goodFirstIssues > 0) {
         const mGfi = createEl('div', 'gm-metric-item');
-        mGfi.appendChild(createEl('span', 'gm-metric-label', '🌱 GFIs:'));
+        mGfi.appendChild(createEl('span', 'gm-metric-label', '🌱 新手任务：'));
         mGfi.appendChild(createEl('span', 'gm-metric-val', String(data.goodFirstIssues)));
         metrics.appendChild(mGfi);
       }
     } else {
       const mPending = createEl('div', 'gm-metric-item');
-      mPending.appendChild(createEl('span', 'gm-metric-label', 'Status:'));
-      mPending.appendChild(createEl('span', 'gm-metric-val', 'Unindexed Repository'));
+      mPending.appendChild(createEl('span', 'gm-metric-label', '状态：'));
+      const statusText = error && error !== 'NOT_FOUND' ? '遥测接口异常' : '仓库未收录';
+      mPending.appendChild(createEl('span', 'gm-metric-val', statusText));
       metrics.appendChild(mPending);
     }
 
     card.appendChild(metrics);
 
     // Right CTA
-    const cta = createEl('a', 'gm-cta-btn', data ? 'Deep Telemetry ↗' : 'Index Repo ↗');
+    const cta = createEl('a', 'gm-cta-btn', data ? '查看详细遥测 ↗' : '在 GetMerged 查看 ↗');
     cta.href = `${BASE_URL}/repo/${encodeURIComponent(loc.owner)}/${encodeURIComponent(loc.repo)}`;
     cta.target = '_blank';
     cta.rel = 'noopener noreferrer';
@@ -207,13 +209,13 @@
 
     if (tier === 'S' || tier === 'A') {
       icon = '🌟';
-      message = `High Responsiveness: This repo merges ~${data.mergeRate || 75}% of external PRs with median review in ${data.responseTimeFormatted}. Your PR is likely to receive timely attention.`;
+      message = `响应积极：该仓库约合并 ${data.mergeRate || 75}% 的外部 PR，评审中位时长 ${data.responseTimeFormatted}。你的 PR 大概率会得到及时回应。`;
     } else if (tier === 'B' || tier === 'C') {
       icon = '⏳';
-      message = `Moderate Turnaround: External PRs merge at ~${data.mergeRate || 50}%. Median review takes ${data.responseTimeFormatted}.`;
+      message = `响应一般：外部 PR 合并率约 ${data.mergeRate || 50}%，评审中位时长 ${data.responseTimeFormatted}。`;
     } else {
       icon = '⚠️';
-      message = `Ghost Town Risk: This repo merges only ~${data.mergeRate || 10}% of external PRs. Turnaround averages ${data.responseTimeFormatted}. Maintainer response is very slow.`;
+      message = `鬼城风险：该仓库仅合并约 ${data.mergeRate || 10}% 的外部 PR，平均处理时长 ${data.responseTimeFormatted}，维护者响应非常缓慢。`;
     }
 
     const iconEl = createEl('span', 'gm-pr-banner-icon', icon);
@@ -222,7 +224,7 @@
     content.appendChild(textEl);
     banner.appendChild(content);
 
-    const cta = createEl('a', 'gm-cta-btn', 'View Repo C-Rank ↗');
+    const cta = createEl('a', 'gm-cta-btn', '查看仓库 C-Rank ↗');
     cta.href = `${BASE_URL}/repo/${encodeURIComponent(loc.owner)}/${encodeURIComponent(loc.repo)}`;
     cta.target = '_blank';
     cta.rel = 'noopener noreferrer';
@@ -250,20 +252,23 @@
     currentRepoKey = loc.key;
 
     let telemetry = null;
+    let telemetryError = null;
     try {
       const resp = await new Promise((resolve) => {
         api.runtime.sendMessage({ type: 'GET_TELEMETRY', repo: loc.key }, (r) => {
           resolve(r || null);
         });
       });
-      if (resp && resp.type === 'TELEMETRY_RESULT' && resp.payload) {
-        telemetry = resp.payload;
+      if (resp && resp.type === 'TELEMETRY_RESULT') {
+        telemetry = resp.payload || null;
+        telemetryError = resp.error || null;
       }
     } catch (_) {
       telemetry = null;
+      telemetryError = 'OFFLINE';
     }
 
-    renderRepoCard(loc, telemetry);
+    renderRepoCard(loc, telemetry, telemetryError);
     if (loc.isPR) {
       renderPRBanner(loc, telemetry);
     }
